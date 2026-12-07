@@ -52,6 +52,7 @@ class Settings(BaseSettings):
     # Geräte gelten als verbunden, wenn sie sich in diesem Zeitraum gemeldet haben
     device_online_seconds: int = 45
 
+    data_dir: str = "/data"
     media_dir: str = "/data/media"
     max_upload_bytes: int = 2 * 1024 * 1024
 
@@ -79,10 +80,36 @@ class Settings(BaseSettings):
 def get_settings() -> Settings:
     s = Settings()
     if not s.secret_key:
-        if s.environment == "production":
-            raise RuntimeError("SECRET_KEY ist nicht gesetzt. Bitte in .env konfigurieren (siehe .env.example).")
-        # Entwicklung/Test: zufälliger, flüchtiger Schlüssel – niemals fest im Code
-        import secrets
-
-        s.secret_key = secrets.token_urlsafe(48)
+        s.secret_key = _persistent_secret(s)
     return s
+
+
+def _persistent_secret(s: Settings) -> str:
+    """Erzeugt beim ersten Start einen zufälligen Schlüssel und speichert ihn im Datenvolume.
+
+    So startet die Anwendung sicher, ohne dass ein Schlüssel im Repository steht.
+    Ist das Datenverzeichnis nicht beschreibbar (lokale Entwicklung), wird ein
+    flüchtiger Schlüssel verwendet (Anmeldungen gelten dann bis zum Neustart).
+    """
+    import logging
+    import os
+    import secrets
+    from pathlib import Path
+
+    path = Path(s.data_dir) / "secret_key"
+    try:
+        if path.exists():
+            key = path.read_text().strip()
+            if len(key) >= 32:
+                return key
+        path.parent.mkdir(parents=True, exist_ok=True)
+        key = secrets.token_urlsafe(48)
+        fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+        with os.fdopen(fd, "w") as f:
+            f.write(key)
+        logging.getLogger("wareflow").info("Neuer SECRET_KEY erzeugt und in %s gespeichert", path)
+        return key
+    except OSError:
+        if s.environment == "production":
+            raise RuntimeError(f"SECRET_KEY fehlt und {path} ist nicht beschreibbar – bitte SECRET_KEY in .env setzen.")
+        return secrets.token_urlsafe(48)

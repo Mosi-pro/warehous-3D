@@ -1,0 +1,102 @@
+# WAREFLOW – vollständiger Stack
+#   cp .env.example .env   (oder ./install.sh)
+#   docker compose up -d --build
+name: wareflow
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "5"
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-wareflow}
+      POSTGRES_USER: ${POSTGRES_USER:-wareflow}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD in .env setzen}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks: [internal]
+    logging: *logging
+
+  backend:
+    build: ./backend
+    image: wareflow-backend:latest
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-wareflow}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-wareflow}
+      ENVIRONMENT: ${ENVIRONMENT:-production}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      SECRET_KEY: ${SECRET_KEY:-}
+      ACCESS_TOKEN_EXPIRE_MINUTES: ${ACCESS_TOKEN_EXPIRE_MINUTES:-720}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      ADMIN_NAME: ${ADMIN_NAME:-Administrator}
+      ESP32_DEVICE_ID: ${ESP32_DEVICE_ID:-packing-station-01}
+      ESP32_DEVICE_TOKEN: ${ESP32_DEVICE_TOKEN:-}
+      SEED_DEMO_DATA: ${SEED_DEMO_DATA:-true}
+      WAREHOUSE_ROWS: ${WAREHOUSE_ROWS:-4}
+      WAREHOUSE_SLOTS_PER_ROW: ${WAREHOUSE_SLOTS_PER_ROW:-5}
+      WAREHOUSE_SLOT_CAPACITY: ${WAREHOUSE_SLOT_CAPACITY:-50}
+      VEHICLE_COUNT: ${VEHICLE_COUNT:-2}
+      VEHICLE_SPEED: ${VEHICLE_SPEED:-2.5}
+      CONVEYOR_SPEED: ${CONVEYOR_SPEED:-1.2}
+      DEV_VIRTUAL_CONFIRM: ${DEV_VIRTUAL_CONFIRM:-false}
+      DATA_DIR: /data
+      MEDIA_DIR: /data/media
+    volumes:
+      - appdata:/data
+    networks: [internal]
+    logging: *logging
+
+  web:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    image: wareflow-web:latest
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    environment:
+      NGINX_MODE: ${NGINX_MODE:-http}
+      SERVER_NAME: ${DOMAIN:-_}
+    ports:
+      - "${HTTP_PORT:-80}:80"
+      - "${HTTPS_PORT:-443}:443"
+    volumes:
+      - letsencrypt:/etc/letsencrypt:ro
+      - certbot-www:/var/www/certbot:ro
+    networks: [internal]
+    logging: *logging
+
+  # Nur für HTTPS (Zertifikatserneuerung): docker compose --profile https up -d
+  certbot:
+    image: certbot/certbot:latest
+    profiles: ["https"]
+    restart: unless-stopped
+    volumes:
+      - letsencrypt:/etc/letsencrypt
+      - certbot-www:/var/www/certbot
+    entrypoint: ["/bin/sh", "-c", "trap exit TERM; while :; do certbot renew --webroot -w /var/www/certbot --quiet; sleep 12h & wait $${!}; done"]
+    logging: *logging
+
+volumes:
+  pgdata:
+  appdata:
+  letsencrypt:
+  certbot-www:
+
+networks:
+  internal:

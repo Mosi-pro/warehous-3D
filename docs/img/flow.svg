@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 250" width="960" height="250" font-family="Inter, Segoe UI, Arial, sans-serif">
+  <title>WAREFLOW Bestellprozess</title>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="#8e9bad"/></marker>
+  </defs>
+  <rect width="960" height="250" rx="16" fill="#0b0f15"/>
+  <g font-size="13" fill="#e6ebf1" text-anchor="middle">
+    <g>
+      <rect x="20" y="40" width="120" height="64" rx="10" fill="#151b25" stroke="#2a3442"/>
+      <text x="80" y="68" font-weight="600">Shop</text><text x="80" y="88" font-size="11" fill="#8e9bad">Bestellung</text>
+    </g>
+    <g>
+      <rect x="170" y="40" width="140" height="64" rx="10" fill="#151b25" stroke="#f5a524"/>
+      <text x="240" y="68" font-weight="600">Backend</text><text x="240" y="88" font-size="11" fill="#8e9bad">Auftrag · Reservierung</text>
+    </g>
+    <g>
+      <rect x="340" y="40" width="140" height="64" rx="10" fill="#151b25" stroke="#2a3442"/>
+      <text x="410" y="68" font-weight="600">Transportwagen</text><text x="410" y="88" font-size="11" fill="#8e9bad">Lagerplatz → Station</text>
+    </g>
+    <g>
+      <rect x="510" y="40" width="140" height="64" rx="10" fill="#151b25" stroke="#2a3442"/>
+      <text x="580" y="68" font-weight="600">Packstation</text><text x="580" y="88" font-size="11" fill="#8e9bad">Verpackung ausstehend</text>
+    </g>
+    <g>
+      <rect x="680" y="40" width="120" height="64" rx="10" fill="#151b25" stroke="#2a3442"/>
+      <text x="740" y="68" font-weight="600">Förderband</text><text x="740" y="88" font-size="11" fill="#8e9bad">Weitertransport</text>
+    </g>
+    <g>
+      <rect x="830" y="40" width="110" height="64" rx="10" fill="#151b25" stroke="#2a3442"/>
+      <text x="885" y="68" font-weight="600">Kasse / Versand</text><text x="885" y="88" font-size="11" fill="#8e9bad">Abschluss</text>
+    </g>
+    <g>
+      <rect x="510" y="160" width="140" height="56" rx="10" fill="#14231a" stroke="#22c55e"/>
+      <text x="580" y="184" font-weight="600">ESP32-S3</text><text x="580" y="202" font-size="11" fill="#8e9bad">BOOT-Taster</text>
+    </g>
+    <g>
+      <rect x="170" y="160" width="310" height="56" rx="10" fill="#151b25" stroke="#38bdf8" stroke-dasharray="4 4"/>
+      <text x="325" y="184" font-weight="600">WebSocket</text><text x="325" y="202" font-size="11" fill="#8e9bad">Zustände an Shop · 3D · Packstation · Kasse</text>
+    </g>
+  </g>
+  <g stroke="#8e9bad" stroke-width="1.6" fill="none" marker-end="url(#a)">
+    <path d="M140 72h28"/><path d="M310 72h28"/><path d="M480 72h28"/><path d="M650 72h28"/><path d="M800 72h28"/>
+    <path d="M580 158v-52"/>
+    <path d="M240 106v52"/>
+  </g>
+  <text x="596" y="138" font-size="11" fill="#22c55e">packing.confirmed</text>
+</svg>

@@ -60,3 +60,11 @@ def test_inactive_user_cannot_login(client, admin, employee):
     assert r.status_code == 401
     assert client.get("/api/auth/me", headers=employee).status_code == 401
     _ = login  # noqa
+
+
+def test_change_own_password(client, employee):
+    r = client.post("/api/auth/password", headers=employee, json={"current_password": "falsch", "new_password": "neues-passwort-1"})
+    assert r.status_code == 400
+    r = client.post("/api/auth/password", headers=employee, json={"current_password": "employee-pass-1", "new_password": "neues-passwort-1"})
+    assert r.status_code == 204
+    assert client.post("/api/auth/login", json={"email": "mia@test.local", "password": "neues-passwort-1"}).status_code == 200

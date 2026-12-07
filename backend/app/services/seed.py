@@ -71,13 +71,29 @@ def ensure_admin(db: Session, st: Settings) -> None:
     has_admin = db.scalar(select(func.count()).select_from(m.User).where(m.User.role == m.Role.ADMIN)) or 0
     if has_admin:
         return
-    if not st.admin_email or not st.admin_password:
-        log.warning("Kein Administrator vorhanden. ADMIN_EMAIL und ADMIN_PASSWORD in .env setzen und neu starten.")
+    if not st.admin_email:
+        log.warning("Kein Administrator vorhanden. ADMIN_EMAIL in .env setzen und neu starten.")
         return
-    if len(st.admin_password) < 10:
+    password = st.admin_password
+    if not password:
+        # Einmaliges Zufallspasswort – nur im Datenvolume abgelegt, nie im Repository
+        import os
+        import secrets
+
+        password = secrets.token_urlsafe(14)
+        path = Path(st.data_dir) / "initial-admin-password.txt"
+        try:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+            with os.fdopen(fd, "w") as f:
+                f.write(f"{st.admin_email}\n{password}\n")
+            log.warning("Initiales Admin-Passwort erzeugt: siehe %s (nach erster Anmeldung ändern und Datei löschen)", path)
+        except OSError:
+            log.warning("Initiales Admin-Passwort für %s: %s (bitte sofort ändern)", st.admin_email, password)
+    elif len(password) < 10:
         log.error("ADMIN_PASSWORD muss mindestens 10 Zeichen haben – Admin wurde nicht angelegt.")
         return
-    db.add(m.User(email=st.admin_email.lower(), name=st.admin_name, password_hash=hash_password(st.admin_password), role=m.Role.ADMIN))
+    db.add(m.User(email=st.admin_email.lower(), name=st.admin_name, password_hash=hash_password(password), role=m.Role.ADMIN))
     log.info("Administrator %s angelegt", st.admin_email)
 
 

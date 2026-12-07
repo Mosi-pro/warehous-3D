@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 
 from .. import models as m
 from .. import schemas as s
-from ..core.security import create_access_token, verify_password
+from ..core.security import create_access_token, hash_password, verify_password
 from ..db import get_db
 from .deps import client_ip, current_user
 
@@ -45,3 +45,11 @@ def login(data: s.LoginIn, request: Request, db: Session = Depends(get_db)):
 @router.get("/me", response_model=s.UserOut, summary="Aktueller Benutzer")
 def me(user: m.User = Depends(current_user)):
     return user
+
+
+@router.post("/password", status_code=204, summary="Eigenes Passwort ändern")
+def change_password(data: s.PasswordChange, db: Session = Depends(get_db), user: m.User = Depends(current_user)):
+    if not verify_password(data.current_password, user.password_hash):
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Aktuelles Passwort ist falsch")
+    user.password_hash = hash_password(data.new_password)
+    db.commit()

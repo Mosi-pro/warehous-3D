@@ -1,10 +1,11 @@
-import { Boxes, ClipboardList, LayoutDashboard, LogOut, PackageCheck, Settings, ShoppingCart, Store, Warehouse, Wifi, WifiOff } from 'lucide-react'
+import { Boxes, ClipboardList, KeyRound, LayoutDashboard, LogOut, PackageCheck, Settings, ShoppingCart, Store, Warehouse, Wifi, WifiOff } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { NavLink, Outlet } from 'react-router-dom'
 import { useAuth } from '../store/auth'
 import { useEffect, useState } from 'react'
 import { deviceOnline, disconnectLive, useLive } from '../store/live'
-import { Toasts } from './ui'
+import { ErrorNote, Modal, toast, Toasts } from './ui'
+import { api } from '../api/client'
 
 const NAV = [
   { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
@@ -57,7 +58,32 @@ function ConnIndicator() {
   )
 }
 
+function PasswordDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const [cur, setCur] = useState('')
+  const [next, setNext] = useState('')
+  const [err, setErr] = useState<string | null>(null)
+  async function submit(e: React.FormEvent) {
+    e.preventDefault()
+    try {
+      await api('/api/auth/password', { body: { current_password: cur, new_password: next } })
+      toast('Passwort geändert')
+      setCur(''); setNext(''); setErr(null); onClose()
+    } catch (x) { setErr((x as Error).message) }
+  }
+  return (
+    <Modal open={open} onClose={onClose} title="Passwort ändern">
+      <form onSubmit={submit} className="space-y-3">
+        <label className="block"><span className="label">Aktuelles Passwort</span><input className="input mt-1" type="password" autoComplete="current-password" required value={cur} onChange={(e) => setCur(e.target.value)} /></label>
+        <label className="block"><span className="label">Neues Passwort (min. 10 Zeichen)</span><input className="input mt-1" type="password" autoComplete="new-password" minLength={10} required value={next} onChange={(e) => setNext(e.target.value)} /></label>
+        <ErrorNote text={err} />
+        <div className="flex justify-end gap-2"><button type="button" className="btn-ghost" onClick={onClose}>Abbrechen</button><button className="btn-primary">Speichern</button></div>
+      </form>
+    </Modal>
+  )
+}
+
 export default function Layout(): ReactNode {
+  const [pw, setPw] = useState(false)
   const user = useAuth((s) => s.user)
   const logout = useAuth((s) => s.logout)
   const nav = user?.role === 'admin' ? [...NAV, { to: '/admin', label: 'Verwaltung', icon: Settings }] : NAV
@@ -71,6 +97,7 @@ export default function Layout(): ReactNode {
           <div className="truncate text-xs text-ink-400">{user?.email}</div>
           <div className="mt-2 flex items-center justify-between">
             <span className="label">{user?.role === 'admin' ? 'Administrator' : 'Mitarbeiter'}</span>
+            <button className="ml-auto mr-1 rounded p-1 text-ink-300 hover:bg-ink-700 hover:text-ink-100" title="Passwort ändern" aria-label="Passwort ändern" onClick={() => setPw(true)}><KeyRound size={16} /></button>
             <button className="rounded p-1 text-ink-300 hover:bg-ink-700 hover:text-ink-100" title="Abmelden" aria-label="Abmelden"
               onClick={() => { disconnectLive(); logout() }}><LogOut size={16} /></button>
           </div>
@@ -95,6 +122,7 @@ export default function Layout(): ReactNode {
           </NavLink>
         ))}
       </nav>
+      <PasswordDialog open={pw} onClose={() => setPw(false)} />
       <Toasts />
     </div>
   )

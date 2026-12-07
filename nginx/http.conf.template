@@ -1,0 +1,9 @@
+# HTTP-Modus (lokales Netz / Entwicklung)
+server {
+    listen 80 default_server;
+    server_name ${SERVER_NAME};
+
+    location /.well-known/acme-challenge/ { root /var/www/certbot; }
+
+    include /etc/nginx/wareflow/common.inc;
+}
