@@ -1,0 +1,26 @@
+# Umgebung / Geheimnisse
+.env
+.env.*
+!.env.example
+esp32/secrets.h
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+*.db
+
+# Node
+node_modules/
+frontend/dist/
+
+# Laufzeitdaten
+backups/
+data/
+nginx/certs/*
+!nginx/certs/.gitkeep
+*.log
+.DS_Store
