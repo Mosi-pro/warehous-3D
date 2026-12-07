@@ -38,7 +38,7 @@ export default function OrdersPage() {
             <tbody>
               {data.map((o) => (
                 <tr key={o.id} className="cursor-pointer" onClick={() => setOpen(o.id)}>
-                  <td className="num font-medium">{o.order_number}</td>
+                  <td className="code font-medium">{o.order_number}</td>
                   <td><StatusBadge status={o.status} />{o.fulfillment && <span className="ml-2 text-xs text-ink-400">{FULFILLMENT[o.fulfillment]}</span>}</td>
                   <td><OrderProgress status={o.status} /></td>
                   <td className="text-ink-300">{o.items.map((i) => `${i.quantity}× ${i.sku}`).join(', ')}</td>

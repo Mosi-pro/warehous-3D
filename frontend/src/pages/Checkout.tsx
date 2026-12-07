@@ -10,7 +10,7 @@ import { useLiveQuery } from '../lib/useRefetch'
 function Column({ title, icon, count, children }: { title: string; icon: ReactNode; count: number; children: ReactNode }) {
   return (
     <section className="panel flex min-h-[200px] flex-col">
-      <div className="panel-head"><h2 className="flex items-center gap-2 font-semibold">{icon}{title}</h2><span className="num rounded-full bg-ink-700 px-2 text-xs">{count}</span></div>
+      <div className="panel-head"><h2 className="flex items-center gap-2 font-semibold">{icon}{title}</h2><span className="num rounded-sm bg-ink-800 px-2 py-0.5 text-xs text-ink-300">{count}</span></div>
       <div className="flex-1 space-y-3 p-3">{children}</div>
     </section>
   )
@@ -36,9 +36,9 @@ export default function CheckoutPage() {
   }
 
   const card = (o: Order, actions?: ReactNode) => (
-    <div key={o.id} className="rounded-lg border border-ink-700 bg-ink-850/60 p-3">
+    <div key={o.id} className="rounded border border-ink-700 bg-ink-850 p-3">
       <div className="flex items-center justify-between gap-2">
-        <button className="num font-semibold hover:text-signal" onClick={() => setOpen(o.id)}>{o.order_number}</button>
+        <button className="code font-medium text-ink-100 hover:text-sky-300 hover:underline" onClick={() => setOpen(o.id)}>{o.order_number}</button>
         <StatusBadge status={o.status} />
       </div>
       <div className="mt-2 space-y-1.5">
@@ -89,7 +89,7 @@ export default function CheckoutPage() {
             <tbody>
               {(done.data ?? []).map((o) => (
                 <tr key={o.id} className="cursor-pointer" onClick={() => setOpen(o.id)}>
-                  <td className="num">{o.order_number}</td><td>{o.fulfillment ? FULFILLMENT[o.fulfillment] : '–'}</td>
+                  <td className="code">{o.order_number}</td><td>{o.fulfillment ? FULFILLMENT[o.fulfillment] : '–'}</td>
                   <td className="num text-xs text-ink-400">{time(o.completed_at)}</td><td className="num text-right">{eur(o.total_amount)}</td>
                 </tr>
               ))}

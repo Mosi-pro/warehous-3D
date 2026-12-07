@@ -20,10 +20,10 @@ export const ORDER_STATUS: Record<OrderStatus, { label: string; tone: Tone }> = 
 export const FULFILLMENT: Record<string, string> = { sold: 'Verkauft', picked_up: 'Abgeholt', shipped: 'Versendet' }
 
 export const LOCATION_STATUS = {
-  occupied: { label: 'Belegt', color: '#22c55e' },
-  empty: { label: 'Leer', color: '#6b7280' },
-  reserved: { label: 'Reserviert', color: '#f97316' },
-  error: { label: 'Fehler', color: '#ef4444' },
+  occupied: { label: 'Belegt', color: '#3e9c62' },
+  empty: { label: 'Leer', color: '#7a8089' },
+  reserved: { label: 'Reserviert', color: '#cf8a2e' },
+  error: { label: 'Fehler', color: '#cc4a45' },
 } as const
 
 export const PHASE_LABEL: Record<string, string> = {

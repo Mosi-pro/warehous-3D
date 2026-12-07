@@ -91,6 +91,7 @@ wareflow/
 ├── nginx/                   Nginx-Konfiguration (HTTP/HTTPS, Reverse Proxy, WebSocket)
 ├── esp32/WAREFLOW.ino       Firmware für ESP32-S3 (+ secrets.example.h)
 ├── scripts/                 backup.sh, restore.sh
+├── tools/product-renders/   erzeugt die Produktfotos der Demo-Artikel (three.js, Playwright)
 ├── docs/                    Architektur, API, ESP32, Deployment, Implementierungsplan
 ├── docker-compose.yml
 ├── .env.example

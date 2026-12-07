@@ -15,7 +15,7 @@ export function OrderProgress({ status }: { status: string }) {
     <div className="flex gap-1" aria-label="Fortschritt">
       {FLOW.map((s, i) => (
         <div key={s} title={ORDER_STATUS[s].label}
-          className={`h-1.5 flex-1 rounded-full ${status === 'cancelled' ? 'bg-ink-700' : i < idx ? 'bg-emerald-500/70' : i === idx ? 'bg-signal' : 'bg-ink-700'}`} />
+          className={`h-1 flex-1 rounded-sm ${status === 'cancelled' ? 'bg-ink-700' : i < idx ? 'bg-emerald-500/70' : i === idx ? 'bg-signal' : 'bg-ink-700'}`} />
       ))}
     </div>
   )
@@ -54,7 +54,7 @@ export default function OrderDetailModal({ orderId, onClose }: { orderId: number
 
           <div>
             <div className="label mb-2">Positionen</div>
-            <div className="divide-y divide-ink-800 rounded-lg border border-ink-800">
+            <div className="divide-y divide-ink-800 rounded border border-ink-700">
               {o.items.map((it) => (
                 <div key={it.id} className="flex items-center gap-3 p-2.5">
                   <ProductImage src={it.image_url} alt={it.name} className="h-11 w-11 rounded-md" />
@@ -73,7 +73,7 @@ export default function OrderDetailModal({ orderId, onClose }: { orderId: number
               <div className="label mb-2">Lageraufgaben</div>
               <div className="grid gap-2 sm:grid-cols-2">
                 {o.tasks.map((t) => (
-                  <div key={t.id} className="rounded-lg border border-ink-800 bg-ink-850/50 px-3 py-2 text-xs">
+                  <div key={t.id} className="rounded border border-ink-700 bg-ink-850 px-3 py-2 text-xs">
                     <div className="flex justify-between"><span className="font-medium">{t.type === 'pick' ? `Kommissionierung ${t.location_code}` : 'Förderband'}</span><span className="text-ink-400">#{t.id}</span></div>
                     <div className="mt-1 text-ink-300">{t.status === 'active' ? PHASE_LABEL[t.phase ?? ''] : t.status === 'queued' ? 'Wartet auf freien Wagen' : t.status === 'completed' ? 'Erledigt' : 'Storniert'}{t.vehicle_id ? ` · Wagen ${t.vehicle_id}` : ''}</div>
                   </div>

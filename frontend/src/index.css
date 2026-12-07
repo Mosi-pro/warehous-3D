@@ -1,35 +1,72 @@
 @import "tailwindcss";
-@import "@fontsource-variable/inter";
-@import "@fontsource-variable/jetbrains-mono";
+@import "@fontsource/ibm-plex-sans/400.css";
+@import "@fontsource/ibm-plex-sans/500.css";
+@import "@fontsource/ibm-plex-sans/600.css";
+@import "@fontsource/ibm-plex-mono/400.css";
+@import "@fontsource/ibm-plex-mono/500.css";
 
+/*
+ * Gestaltungsprinzip „Leitstand“ (angelehnt an ISA-101 High-Performance-HMI):
+ * neutrale Graphitflächen, Farbe nur für Prozesszustände und die eine Hauptaktion.
+ */
 @theme {
-  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
 
-  --color-ink-950: #07090d;
-  --color-ink-900: #0b0f15;
-  --color-ink-850: #10151d;
-  --color-ink-800: #151b25;
-  --color-ink-700: #1e2632;
-  --color-ink-600: #2a3442;
-  --color-ink-500: #3a4656;
-  --color-ink-400: #5d6b7e;
-  --color-ink-300: #8e9bad;
-  --color-ink-200: #c3ccd8;
-  --color-ink-100: #e6ebf1;
+  /* Graphit */
+  --color-ink-950: #121417;
+  --color-ink-900: #17191c;
+  --color-ink-850: #1b1e22;
+  --color-ink-800: #202328;
+  --color-ink-700: #292d33;
+  --color-ink-600: #353a41;
+  --color-ink-500: #4a5058;
+  --color-ink-400: #737a83;
+  --color-ink-300: #9ea4ac;
+  --color-ink-200: #c8ccd1;
+  --color-ink-100: #e8eaed;
 
-  --color-signal: #f5a524;     /* Industriegelb – Akzent */
-  --color-signal-dim: #f5a52422;
-  --color-data: #38bdf8;       /* Daten / Info */
-  --color-ok: #22c55e;         /* belegt / erfolgreich */
-  --color-warn: #f97316;       /* reserviert */
-  --color-crit: #ef4444;       /* Fehler */
-  --color-idle: #6b7280;       /* leer */
+  /* Aktion / Auswahl: Stahlblau */
+  --color-signal: #4c82c3;
+  --color-signal-hover: #5b90cf;
+  --color-signal-dim: #4c82c31f;
 
-  --animate-pulse-soft: pulse-soft 2s ease-in-out infinite;
+  /* Prozesszustände – gedämpft, gut unterscheidbar */
+  --color-data: #4c82c3;
+  --color-ok: #3e9c62;
+  --color-warn: #cf8a2e;
+  --color-crit: #cc4a45;
+  --color-idle: #7a8089;
+
+  /* Tailwind-Standardfarben auf die gedämpfte Palette abbilden */
+  --color-emerald-200: #a9d9bb;
+  --color-emerald-300: #82c49d;
+  --color-emerald-400: #5aae7c;
+  --color-emerald-500: #3e9c62;
+  --color-amber-200: #e6c597;
+  --color-amber-300: #ddb072;
+  --color-amber-400: #d49b4b;
+  --color-amber-500: #cf8a2e;
+  --color-orange-300: #dca274;
+  --color-orange-500: #c8783a;
+  --color-red-300: #e39591;
+  --color-red-400: #d76b66;
+  --color-red-500: #cc4a45;
+  --color-sky-300: #9dbde3;
+  --color-sky-400: #6f9dd4;
+  --color-sky-500: #4c82c3;
+
+  --radius-sm: 3px;
+  --radius: 4px;
+  --radius-md: 5px;
+  --radius-lg: 6px;
+  --radius-xl: 6px;
+  --radius-2xl: 8px;
+
+  --animate-pulse-soft: pulse-soft 2.4s ease-in-out infinite;
   @keyframes pulse-soft {
     0%, 100% { opacity: 1 }
-    50% { opacity: .45 }
+    50% { opacity: .4 }
   }
 }
 
@@ -37,24 +74,31 @@
   html, body, #root { height: 100%; }
   body {
     @apply bg-ink-950 text-ink-100 font-sans antialiased;
-    font-feature-settings: "cv11", "ss01";
+    font-size: 14px;
+    line-height: 1.5;
   }
-  ::selection { background: #f5a52455; }
-  * { scrollbar-width: thin; scrollbar-color: #2a3442 transparent; }
+  h1, h2, h3 { text-wrap: balance; }
+  ::selection { background: #4c82c355; }
+  * { scrollbar-width: thin; scrollbar-color: #353a41 transparent; }
+  :focus-visible { outline: 2px solid var(--color-signal); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  }
 }
 
-@utility panel { @apply bg-ink-900/80 border border-ink-700/70 rounded-xl backdrop-blur; }
-@utility panel-head { @apply flex items-center justify-between px-4 py-3 border-b border-ink-700/70; }
-@utility label { @apply text-[11px] font-semibold uppercase tracking-[0.12em] text-ink-400; }
-@utility num { @apply font-mono tabular-nums; }
-@utility btn { @apply inline-flex items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium transition-colors disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-signal; }
-@utility btn-primary { @apply btn bg-signal text-ink-950 hover:bg-amber-400; }
-@utility btn-ghost { @apply btn bg-ink-800 text-ink-100 border border-ink-600 hover:bg-ink-700; }
-@utility btn-danger { @apply btn bg-red-500/15 text-red-300 border border-red-500/30 hover:bg-red-500/25; }
-@utility input { @apply w-full rounded-lg bg-ink-850 border border-ink-600 px-3 py-2 text-sm text-ink-100 placeholder:text-ink-400 focus:outline-none focus:border-signal focus:ring-1 focus:ring-signal/40; }
+@utility panel { @apply bg-ink-900 border border-ink-700 rounded-md; }
+@utility panel-head { @apply flex items-center justify-between gap-3 px-4 py-3 border-b border-ink-700; }
+@utility label { @apply text-xs font-medium text-ink-300; }
+@utility num { @apply tabular-nums; }
+@utility code { @apply font-mono text-[0.92em] tracking-tight text-ink-200; }
+@utility btn { @apply inline-flex items-center justify-center gap-2 rounded px-3.5 py-2 text-sm font-medium transition-colors disabled:opacity-40 disabled:cursor-not-allowed; }
+@utility btn-primary { @apply btn bg-signal text-white hover:bg-signal-hover; }
+@utility btn-ghost { @apply btn bg-ink-800 text-ink-100 border border-ink-600 hover:bg-ink-700 hover:border-ink-500; }
+@utility btn-danger { @apply btn bg-transparent text-red-300 border border-red-500/40 hover:bg-red-500/10; }
+@utility input { @apply w-full rounded bg-ink-950 border border-ink-600 px-3 py-2 text-sm text-ink-100 placeholder:text-ink-400 hover:border-ink-500 focus:outline-none focus:border-signal focus:ring-1 focus:ring-signal; }
 @utility table {
   @apply w-full text-sm;
-  & th { @apply text-left label py-2 px-3 border-b border-ink-700; }
+  & th { @apply text-left text-xs font-medium text-ink-300 py-2 px-3 bg-ink-850 border-b border-ink-700; }
   & td { @apply py-2.5 px-3 border-b border-ink-800 align-middle; }
-  & tr:hover td { @apply bg-ink-850/60; }
+  & tbody tr:hover td { @apply bg-ink-850; }
 }

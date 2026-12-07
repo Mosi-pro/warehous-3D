@@ -68,10 +68,12 @@ function ProductsTab() {
               <td className="num text-xs">{p.locations.map((l) => l.code).join(', ') || '–'}</td>
               <td>{p.is_active ? <Badge tone="ok">aktiv</Badge> : <Badge>inaktiv</Badge>}</td>
               <td className="whitespace-nowrap text-right">
-                <label className="btn-ghost cursor-pointer px-2 py-1 text-xs" title="Bild hochladen (PNG/JPEG/WebP)">
+                <div className="inline-flex items-center gap-1.5">
+                <label className="btn-ghost cursor-pointer px-2 py-1 text-xs" title="Bild hochladen (PNG/JPEG/WebP)" aria-label="Bild hochladen">
                   <ImageUp size={14} /><input type="file" accept="image/png,image/jpeg,image/webp" className="hidden" onChange={(e) => e.target.files?.[0] && upload(p, e.target.files[0])} />
-                </label>{' '}
+                </label>
                 <button className="btn-ghost px-2 py-1 text-xs" onClick={() => setEdit(p)}>Bearbeiten</button>
+                </div>
               </td>
             </tr>
           ))}

@@ -5,17 +5,17 @@ import type { OrderStatus } from '../api/types'
 import { ORDER_STATUS, type Tone } from '../lib/format'
 
 const toneCls: Record<Tone, string> = {
-  ok: 'bg-emerald-500/12 text-emerald-300 ring-emerald-500/30',
-  info: 'bg-sky-500/12 text-sky-300 ring-sky-500/30',
-  signal: 'bg-amber-500/12 text-amber-300 ring-amber-500/35',
-  crit: 'bg-red-500/12 text-red-300 ring-red-500/30',
-  muted: 'bg-ink-700/60 text-ink-300 ring-ink-500/40',
+  ok: 'bg-emerald-500/10 text-emerald-300 ring-emerald-500/30',
+  info: 'bg-sky-500/10 text-sky-300 ring-sky-500/30',
+  signal: 'bg-amber-500/10 text-amber-300 ring-amber-500/35',
+  crit: 'bg-red-500/10 text-red-300 ring-red-500/35',
+  muted: 'bg-ink-800 text-ink-300 ring-ink-600',
 }
 const dotCls: Record<Tone, string> = { ok: 'bg-emerald-400', info: 'bg-sky-400', signal: 'bg-amber-400', crit: 'bg-red-400', muted: 'bg-ink-400' }
 
 export function Badge({ tone = 'muted', children, pulse }: { tone?: Tone; children: ReactNode; pulse?: boolean }) {
   return (
-    <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ring-inset ${toneCls[tone]}`}>
+    <span className={`inline-flex items-center gap-1.5 rounded-sm px-2 py-0.5 text-xs font-medium ring-1 ring-inset whitespace-nowrap ${toneCls[tone]}`}>
       <span className={`h-1.5 w-1.5 rounded-full ${dotCls[tone]} ${pulse ? 'animate-pulse-soft' : ''}`} />
       {children}
     </span>
@@ -31,7 +31,7 @@ export function PageHeader({ title, subtitle, actions }: { title: string; subtit
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
+        <h1 className="text-[22px] font-semibold leading-tight">{title}</h1>
         {subtitle && <p className="mt-1 text-sm text-ink-300">{subtitle}</p>}
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
@@ -57,7 +57,7 @@ export function ProductImage({ src, alt, className = '' }: { src: string | null;
       </div>
     )
   }
-  return <img src={src} alt={alt} loading="lazy" className={`object-cover ${className}`} />
+  return <img src={src} alt={alt} loading="lazy" className={`bg-[#eceef0] object-cover ${className}`} />
 }
 
 export function Modal({ open, onClose, title, children, wide }: { open: boolean; onClose: () => void; title: string; children: ReactNode; wide?: boolean }) {
@@ -69,7 +69,7 @@ export function Modal({ open, onClose, title, children, wide }: { open: boolean;
   }, [open, onClose])
   if (!open) return null
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/60 p-4 backdrop-blur-sm sm:items-center" onMouseDown={onClose}>
+    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/65 p-4 sm:items-center" onMouseDown={onClose}>
       <div role="dialog" aria-modal="true" aria-label={title}
         className={`panel w-full ${wide ? 'max-w-3xl' : 'max-w-lg'} bg-ink-900 shadow-2xl`} onMouseDown={(e) => e.stopPropagation()}>
         <div className="panel-head">
@@ -96,7 +96,7 @@ export function Toasts() {
   return (
     <div className="pointer-events-none fixed bottom-20 right-4 z-[60] flex flex-col gap-2 md:bottom-4" aria-live="polite">
       {items.map((t) => (
-        <div key={t.id} className={`pointer-events-auto max-w-sm rounded-lg px-4 py-3 text-sm shadow-xl ring-1 backdrop-blur ${toneCls[t.tone]} bg-ink-900/95`}>
+        <div key={t.id} className={`pointer-events-auto max-w-sm rounded border-l-4 border-current px-4 py-3 text-sm shadow-lg shadow-black/40 ring-1 ${toneCls[t.tone]} bg-ink-850`}>
           {t.text}
         </div>
       ))}

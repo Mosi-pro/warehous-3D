@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
 import { api } from '../api/client'
 import type { User } from '../api/types'
+import { LogoMark } from '../components/Layout'
 import { ErrorNote } from '../components/ui'
 import { useAuth } from '../store/auth'
 
@@ -31,31 +32,38 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="relative flex min-h-full items-center justify-center overflow-hidden p-4">
-      <div className="pointer-events-none absolute inset-0 opacity-40"
-        style={{ backgroundImage: 'linear-gradient(#1e2632 1px, transparent 1px), linear-gradient(90deg, #1e2632 1px, transparent 1px)', backgroundSize: '48px 48px', maskImage: 'radial-gradient(ellipse at center, black 30%, transparent 75%)' }} />
-      <form onSubmit={submit} className="panel relative w-full max-w-sm space-y-5 p-7 shadow-2xl">
-        <div className="flex items-center gap-3">
-          <svg viewBox="0 0 64 64" className="h-11 w-11"><rect width="64" height="64" rx="14" fill="#151b25" /><path d="M12 20 L22 44 L32 26 L42 44 L52 20" fill="none" stroke="#f5a524" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" /></svg>
-          <div>
-            <div className="text-xl font-bold tracking-[0.18em]">WAREFLOW</div>
-            <div className="text-xs text-ink-400">Warehouse Automation System</div>
+    <div className="flex min-h-full">
+      <div className="flex w-full flex-col justify-center px-6 py-12 sm:px-12 lg:w-[460px] lg:shrink-0 lg:border-r lg:border-ink-800 lg:bg-ink-900">
+        <form onSubmit={submit} className="mx-auto w-full max-w-sm space-y-6">
+          <div className="flex items-center gap-3">
+            <LogoMark className="h-10 w-10" />
+            <div className="leading-tight">
+              <div className="text-lg font-semibold">Wareflow</div>
+              <div className="text-xs text-ink-400">Lagersteuerung</div>
+            </div>
           </div>
-        </div>
-        <div className="space-y-3">
-          <label className="block">
-            <span className="label">E-Mail</span>
-            <input className="input mt-1" type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} required autoFocus />
-          </label>
-          <label className="block">
-            <span className="label">Passwort</span>
-            <input className="input mt-1" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
-          </label>
-        </div>
-        <ErrorNote text={error} />
-        <button className="btn-primary w-full" disabled={busy}>{busy ? 'Anmelden…' : 'Anmelden'}</button>
-        <p className="text-center text-xs text-ink-500">Konten werden von einem Administrator verwaltet.</p>
-      </form>
+          <div>
+            <h1 className="text-xl font-semibold">Anmelden</h1>
+            <p className="mt-1 text-sm text-ink-300">Mit Ihrem Mitarbeiterkonto.</p>
+          </div>
+          <div className="space-y-4">
+            <label className="block">
+              <span className="label">E-Mail</span>
+              <input className="input mt-1.5" type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} required autoFocus />
+            </label>
+            <label className="block">
+              <span className="label">Passwort</span>
+              <input className="input mt-1.5" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+            </label>
+          </div>
+          <ErrorNote text={error} />
+          <button className="btn-primary w-full py-2.5" disabled={busy}>{busy ? 'Anmelden …' : 'Anmelden'}</button>
+          <p className="text-xs text-ink-400">Zugänge vergibt die Lagerleitung unter Verwaltung → Benutzer.</p>
+        </form>
+      </div>
+      <div className="relative hidden flex-1 overflow-hidden lg:block" aria-hidden="true">
+        <img src="/login-hall.jpg" alt="" className="absolute inset-0 h-full w-full object-cover" />
+      </div>
     </div>
   )
 }

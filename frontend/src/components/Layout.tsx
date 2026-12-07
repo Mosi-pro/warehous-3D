@@ -8,7 +8,7 @@ import { ErrorNote, Modal, toast, Toasts } from './ui'
 import { api } from '../api/client'
 
 const NAV = [
-  { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
+  { to: '/', label: 'Übersicht', icon: LayoutDashboard, end: true },
   { to: '/shop', label: 'Shop', icon: Store },
   { to: '/orders', label: 'Aufträge', icon: ClipboardList },
   { to: '/warehouse', label: '3D-Lager', icon: Warehouse },
@@ -16,14 +16,37 @@ const NAV = [
   { to: '/checkout', label: 'Kasse', icon: ShoppingCart },
 ]
 
+export function LogoMark({ className = 'h-8 w-8' }: { className?: string }) {
+  // Regalfront: zwei Stützen, drei Traversen, ein belegtes Fach
+  return (
+    <svg viewBox="0 0 32 32" className={className} aria-hidden="true">
+      <rect width="32" height="32" rx="5" fill="#292d33" />
+      <path d="M8 7v18M24 7v18" stroke="#9ea4ac" strokeWidth="2" />
+      <path d="M8 12.5h16M8 19h16M8 25h16" stroke="#9ea4ac" strokeWidth="1.6" />
+      <rect x="10.5" y="14" width="6" height="4.2" rx=".6" fill="#4c82c3" />
+    </svg>
+  )
+}
+
 function Logo() {
   return (
     <div className="flex items-center gap-2.5 px-2">
-      <svg viewBox="0 0 64 64" className="h-8 w-8"><rect width="64" height="64" rx="14" fill="#151b25" /><path d="M12 20 L22 44 L32 26 L42 44 L52 20" fill="none" stroke="#f5a524" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" /></svg>
+      <LogoMark />
       <div className="leading-tight">
-        <div className="text-[15px] font-bold tracking-[0.18em]">WAREFLOW</div>
-        <div className="text-[10px] uppercase tracking-[0.2em] text-ink-400">Warehouse Twin</div>
+        <div className="text-[15px] font-semibold tracking-wide text-ink-100">Wareflow</div>
+        <div className="text-[11px] text-ink-400">Lagersteuerung</div>
       </div>
+    </div>
+  )
+}
+
+function Clock() {
+  const [now, setNow] = useState(() => new Date())
+  useEffect(() => { const i = window.setInterval(() => setNow(new Date()), 1000); return () => window.clearInterval(i) }, [])
+  return (
+    <div className="hidden items-baseline gap-2 text-xs text-ink-300 md:flex">
+      <span>{now.toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric' })}</span>
+      <span className="num text-ink-100">{now.toLocaleTimeString('de-DE')}</span>
     </div>
   )
 }
@@ -32,8 +55,8 @@ function Item({ to, label, icon: Icon, end }: { to: string; label: string; icon:
   return (
     <NavLink to={to} end={end}
       className={({ isActive }) =>
-        `group flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${isActive ? 'bg-signal-dim text-signal' : 'text-ink-300 hover:bg-ink-800 hover:text-ink-100'}`}>
-      <Icon size={18} strokeWidth={1.8} />
+        `group relative flex items-center gap-3 rounded px-3 py-2 text-sm transition-colors ${isActive ? 'bg-ink-800 font-medium text-ink-100 before:absolute before:inset-y-1.5 before:left-0 before:w-0.5 before:rounded-full before:bg-signal' : 'text-ink-300 hover:bg-ink-850 hover:text-ink-100'}`}>
+      <Icon size={17} strokeWidth={1.6} />
       <span>{label}</span>
     </NavLink>
   )
@@ -49,10 +72,10 @@ function ConnIndicator() {
   return (
     <div className="flex items-center gap-3 text-xs">
       <span className={`flex items-center gap-1.5 ${conn === 'live' ? 'text-emerald-300' : conn === 'connecting' ? 'text-amber-300' : 'text-red-300'}`} title="WebSocket-Verbindung zum Backend">
-        {conn === 'offline' ? <WifiOff size={14} /> : <Wifi size={14} />} {label}
+        {conn === 'offline' ? <WifiOff size={14} /> : <Wifi size={14} />} {conn === 'live' ? 'Verbunden' : label}
       </span>
       <span className={`hidden items-center gap-1.5 sm:flex ${esp ? 'text-emerald-300' : 'text-ink-400'}`} title="ESP32-Verbindung">
-        <span className={`h-2 w-2 rounded-full ${esp ? 'bg-emerald-400' : 'bg-ink-500'}`} /> ESP32
+        <span className={`h-2 w-2 rounded-full ${esp ? 'bg-emerald-400' : 'bg-ink-500'}`} /> Taster {esp ? 'online' : 'offline'}
       </span>
     </div>
   )
@@ -89,14 +112,14 @@ export default function Layout(): ReactNode {
   const nav = user?.role === 'admin' ? [...NAV, { to: '/admin', label: 'Verwaltung', icon: Settings }] : NAV
   return (
     <div className="flex h-full">
-      <aside className="hidden w-60 shrink-0 flex-col border-r border-ink-800 bg-ink-900/60 p-3 md:flex">
+      <aside className="hidden w-56 shrink-0 flex-col border-r border-ink-800 bg-ink-900 p-3 md:flex">
         <div className="py-3"><Logo /></div>
-        <nav className="mt-4 flex flex-col gap-1">{nav.map((n) => <Item key={n.to} {...n} />)}</nav>
-        <div className="mt-auto rounded-lg border border-ink-800 p-3">
+        <nav className="mt-5 flex flex-col gap-0.5">{nav.map((n) => <Item key={n.to} {...n} />)}</nav>
+        <div className="mt-auto border-t border-ink-800 px-2 pt-3">
           <div className="truncate text-sm font-medium">{user?.name}</div>
           <div className="truncate text-xs text-ink-400">{user?.email}</div>
           <div className="mt-2 flex items-center justify-between">
-            <span className="label">{user?.role === 'admin' ? 'Administrator' : 'Mitarbeiter'}</span>
+            <span className="text-xs text-ink-400">{user?.role === 'admin' ? 'Administrator' : 'Mitarbeiter'}</span>
             <button className="ml-auto mr-1 rounded p-1 text-ink-300 hover:bg-ink-700 hover:text-ink-100" title="Passwort ändern" aria-label="Passwort ändern" onClick={() => setPw(true)}><KeyRound size={16} /></button>
             <button className="rounded p-1 text-ink-300 hover:bg-ink-700 hover:text-ink-100" title="Abmelden" aria-label="Abmelden"
               onClick={() => { disconnectLive(); logout() }}><LogOut size={16} /></button>
@@ -104,9 +127,9 @@ export default function Layout(): ReactNode {
         </div>
       </aside>
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-12 shrink-0 items-center justify-between border-b border-ink-800 bg-ink-900/40 px-4">
+        <header className="flex h-12 shrink-0 items-center justify-between border-b border-ink-800 bg-ink-900 px-4 md:px-6">
           <div className="md:hidden"><Logo /></div>
-          <div className="hidden text-xs text-ink-400 md:block">Echtzeit-Lagersteuerung</div>
+          <Clock />
           <div className="flex items-center gap-3">
             <ConnIndicator />
             <button className="rounded p-1 text-ink-300 hover:bg-ink-700 md:hidden" aria-label="Abmelden" onClick={() => { disconnectLive(); logout() }}><LogOut size={16} /></button>
@@ -114,7 +137,7 @@ export default function Layout(): ReactNode {
         </header>
         <main className="min-h-0 flex-1 overflow-y-auto pb-16 md:pb-0"><Outlet /></main>
       </div>
-      <nav className="fixed inset-x-0 bottom-0 z-40 flex justify-around border-t border-ink-800 bg-ink-900/95 py-1.5 backdrop-blur md:hidden">
+      <nav className="fixed inset-x-0 bottom-0 z-40 flex justify-around border-t border-ink-800 bg-ink-900 py-1.5 md:hidden">
         {nav.map(({ to, label, icon: Icon, end }) => (
           <NavLink key={to} to={to} end={end}
             className={({ isActive }) => `flex flex-col items-center gap-0.5 px-2 py-1 text-[10px] ${isActive ? 'text-signal' : 'text-ink-400'}`}>

@@ -65,7 +65,7 @@ export default function WarehousePage() {
             <span className="num ml-auto">{counts[k] ?? 0}</span>
           </div>
         ))}
-        <div className="mt-2 border-t border-ink-700 pt-2 text-[11px] leading-relaxed text-ink-400">Ziehen: drehen · Rechts/Shift: verschieben · Mausrad: Zoom · Klick auf Lagerplatz: Details</div>
+        <div className="mt-2 border-t border-ink-700 pt-2 text-[11px] leading-relaxed text-ink-400">Linke Maustaste drehen, rechte verschieben, Mausrad zoomen. Lagerplatz anklicken für Details.</div>
       </div>
 
       {/* Kamera-Presets */}
@@ -73,7 +73,7 @@ export default function WarehousePage() {
         <Camera size={16} className="mx-1.5 self-center text-ink-400" />
         {PRESET_LABELS.map(([k, label]) => (
           <button key={k} onClick={() => { setPreset(k); setNonce((n) => n + 1) }}
-            className={`rounded-md px-3 py-1.5 text-xs font-medium ${preset === k ? 'bg-signal text-ink-950' : 'text-ink-300 hover:bg-ink-700'}`}>{label}</button>
+            className={`rounded-md px-3 py-1.5 text-xs font-medium ${preset === k ? 'bg-ink-700 text-ink-100' : 'text-ink-300 hover:bg-ink-800'}`}>{label}</button>
         ))}
       </div>
 
@@ -82,7 +82,7 @@ export default function WarehousePage() {
         {loc && (
           <section className="panel">
             <div className="panel-head">
-              <h2 className="flex items-center gap-2 font-semibold"><MapPin size={16} /> Lagerplatz <span className="num">{loc.code}</span></h2>
+              <h2 className="flex items-center gap-2 font-semibold"><MapPin size={16} /> Lagerplatz <span className="code">{loc.code}</span></h2>
               <button onClick={() => setSelected(null)} className="rounded p-1 hover:bg-ink-700" aria-label="Schließen"><X size={16} /></button>
             </div>
             <div className="space-y-3 p-4">
@@ -101,7 +101,7 @@ export default function WarehousePage() {
               ) : <div className="text-sm text-ink-400">Kein Produkt zugeordnet.</div>}
               <div>
                 <div className="flex justify-between text-xs text-ink-300"><span>Bestand</span><span className="num">{loc.quantity} / {loc.capacity}</span></div>
-                <div className="mt-1 flex h-2 gap-[2px] overflow-hidden rounded bg-ink-700">
+                <div className="mt-1 flex h-2 gap-[2px] overflow-hidden rounded-sm bg-ink-700">
                   <div className="bg-emerald-500" style={{ width: `${((loc.quantity - loc.reserved_quantity) / loc.capacity) * 100}%` }} />
                   <div className="bg-orange-500" style={{ width: `${(loc.reserved_quantity / loc.capacity) * 100}%` }} />
                 </div>
@@ -126,8 +126,8 @@ export default function WarehousePage() {
               {active.map((o) => {
                 const ts = o.tasks.map((t) => tasks[t.id] ?? t).filter((t) => t.status === 'active' && t.phase !== 'returning')
                 return (
-                  <button key={o.id} className="block w-full space-y-1.5 px-4 py-3 text-left hover:bg-ink-850/70" onClick={() => setOpenOrder(o.id)}>
-                    <div className="flex items-center justify-between gap-2"><span className="num text-sm font-medium">{o.order_number}</span><StatusBadge status={o.status} /></div>
+                  <button key={o.id} className="block w-full space-y-1.5 px-4 py-3 text-left hover:bg-ink-850" onClick={() => setOpenOrder(o.id)}>
+                    <div className="flex items-center justify-between gap-2"><span className="code text-sm font-medium">{o.order_number}</span><StatusBadge status={o.status} /></div>
                     <div className="truncate text-xs text-ink-400">{o.items.map((i) => `${i.quantity}× ${i.name}`).join(', ')}</div>
                     {ts.map((t) => <TaskLine key={t.id} t={t} />)}
                   </button>

@@ -6,6 +6,7 @@ Zugangsdaten stammen ausschließlich aus Umgebungsvariablen.
 from __future__ import annotations
 
 import logging
+import shutil
 from decimal import Decimal
 from pathlib import Path
 from xml.sax.saxutils import escape
@@ -20,6 +21,9 @@ from . import layout
 from .inventory import compute_location_status
 
 log = logging.getLogger("wareflow.seed")
+
+# Studio-Renderings der Demo-Produkte (erzeugt mit tools/product-renders)
+PRODUCT_ASSETS = Path(__file__).resolve().parent.parent / "assets" / "products"
 
 DEMO_PRODUCTS = [
     ("WF-1001", "Industrie-Sensor IR-200", "Infrarot-Näherungssensor, 10–30 V DC, IP67, M18-Gewinde.", "49.90", "#22d3ee", "sensor"),
@@ -144,6 +148,35 @@ def ensure_device(db: Session, st: Settings) -> None:
         log.info("Token für Gerät %s aus Umgebung aktualisiert", st.esp32_device_id)
 
 
+def _demo_image(media: Path, sku: str, name: str, color: str, glyph: str) -> str:
+    photo = PRODUCT_ASSETS / f"{sku}.jpg"
+    if photo.is_file():
+        shutil.copyfile(photo, media / f"{sku}.jpg")
+        return f"/media/products/{sku}.jpg"
+    (media / f"{sku}.svg").write_text(product_svg(sku, name, color, glyph), encoding="utf-8")
+    return f"/media/products/{sku}.svg"
+
+
+def upgrade_demo_images(db: Session, st: Settings) -> None:
+    """Ersetzt die früheren Platzhalter-Grafiken der Demo-Produkte durch Produktfotos.
+
+    Betroffen sind nur Produkte, deren Bild noch exakt die alte Demo-Grafik ist –
+    selbst hochgeladene Bilder bleiben unangetastet.
+    """
+    demo = {sku: (name, color, glyph) for sku, name, _d, _p, color, glyph in DEMO_PRODUCTS}
+    media = Path(st.media_dir) / "products"
+    for p in db.scalars(select(m.Product).where(m.Product.sku.in_(demo))):
+        if p.image_url != f"/media/products/{p.sku}.svg" or not (PRODUCT_ASSETS / f"{p.sku}.jpg").is_file():
+            continue
+        try:
+            media.mkdir(parents=True, exist_ok=True)
+            p.image_url = _demo_image(media, p.sku, *demo[p.sku])
+            log.info("Produktfoto für %s aktualisiert", p.sku)
+        except OSError as err:
+            log.warning("Produktfoto für %s nicht kopiert: %s", p.sku, err)
+            return
+
+
 def ensure_demo_data(db: Session, st: Settings) -> None:
     if not st.seed_demo_data or db.scalar(select(func.count()).select_from(m.Product)):
         return
@@ -157,8 +190,7 @@ def ensure_demo_data(db: Session, st: Settings) -> None:
     for sku, name, desc, price, color, glyph in DEMO_PRODUCTS:
         image_url = None
         if media is not None:
-            (media / f"{sku}.svg").write_text(product_svg(sku, name, color, glyph), encoding="utf-8")
-            image_url = f"/media/products/{sku}.svg"
+            image_url = _demo_image(media, sku, name, color, glyph)
         p = m.Product(sku=sku, name=name, description=desc, price=Decimal(price), image_url=image_url)
         db.add(p)
         products[sku] = p
@@ -185,4 +217,5 @@ def bootstrap(db: Session, st: Settings | None = None) -> None:
     db.flush()
     ensure_device(db, st)
     ensure_demo_data(db, st)
+    upgrade_demo_images(db, st)
     db.commit()
