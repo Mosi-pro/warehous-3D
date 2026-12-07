@@ -34,6 +34,8 @@ class WarehouseStateOut(BaseModel):
     stations: list[s.StationOut]
     tasks: list[s.TaskOut]
     orders: list[s.OrderOut]
+    devices: list[s.DeviceOut]
+    device_online_seconds: int
 
 
 @router.get("/warehouse/state", response_model=WarehouseStateOut, summary="Vollständiger Zustand für den 3D-Digital-Twin")
@@ -59,6 +61,8 @@ def warehouse_state(db: Session = Depends(get_db), _: m.User = Depends(current_u
         stations=[s.StationOut.model_validate(x) for x in db.scalars(select(m.Station).order_by(m.Station.id))],
         tasks=[task_out(t) for t in tasks],
         orders=[order_out(o) for o in orders],
+        devices=[device_out(d) for d in db.scalars(select(m.Device).order_by(m.Device.id))],
+        device_online_seconds=get_settings().device_online_seconds,
     )
 
 

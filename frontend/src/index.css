@@ -1,0 +1,60 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/jetbrains-mono";
+
+@theme {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+
+  --color-ink-950: #07090d;
+  --color-ink-900: #0b0f15;
+  --color-ink-850: #10151d;
+  --color-ink-800: #151b25;
+  --color-ink-700: #1e2632;
+  --color-ink-600: #2a3442;
+  --color-ink-500: #3a4656;
+  --color-ink-400: #5d6b7e;
+  --color-ink-300: #8e9bad;
+  --color-ink-200: #c3ccd8;
+  --color-ink-100: #e6ebf1;
+
+  --color-signal: #f5a524;     /* Industriegelb – Akzent */
+  --color-signal-dim: #f5a52422;
+  --color-data: #38bdf8;       /* Daten / Info */
+  --color-ok: #22c55e;         /* belegt / erfolgreich */
+  --color-warn: #f97316;       /* reserviert */
+  --color-crit: #ef4444;       /* Fehler */
+  --color-idle: #6b7280;       /* leer */
+
+  --animate-pulse-soft: pulse-soft 2s ease-in-out infinite;
+  @keyframes pulse-soft {
+    0%, 100% { opacity: 1 }
+    50% { opacity: .45 }
+  }
+}
+
+@layer base {
+  html, body, #root { height: 100%; }
+  body {
+    @apply bg-ink-950 text-ink-100 font-sans antialiased;
+    font-feature-settings: "cv11", "ss01";
+  }
+  ::selection { background: #f5a52455; }
+  * { scrollbar-width: thin; scrollbar-color: #2a3442 transparent; }
+}
+
+@utility panel { @apply bg-ink-900/80 border border-ink-700/70 rounded-xl backdrop-blur; }
+@utility panel-head { @apply flex items-center justify-between px-4 py-3 border-b border-ink-700/70; }
+@utility label { @apply text-[11px] font-semibold uppercase tracking-[0.12em] text-ink-400; }
+@utility num { @apply font-mono tabular-nums; }
+@utility btn { @apply inline-flex items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium transition-colors disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-signal; }
+@utility btn-primary { @apply btn bg-signal text-ink-950 hover:bg-amber-400; }
+@utility btn-ghost { @apply btn bg-ink-800 text-ink-100 border border-ink-600 hover:bg-ink-700; }
+@utility btn-danger { @apply btn bg-red-500/15 text-red-300 border border-red-500/30 hover:bg-red-500/25; }
+@utility input { @apply w-full rounded-lg bg-ink-850 border border-ink-600 px-3 py-2 text-sm text-ink-100 placeholder:text-ink-400 focus:outline-none focus:border-signal focus:ring-1 focus:ring-signal/40; }
+@utility table {
+  @apply w-full text-sm;
+  & th { @apply text-left label py-2 px-3 border-b border-ink-700; }
+  & td { @apply py-2.5 px-3 border-b border-ink-800 align-middle; }
+  & tr:hover td { @apply bg-ink-850/60; }
+}
