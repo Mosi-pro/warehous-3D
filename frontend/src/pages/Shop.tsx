@@ -7,6 +7,7 @@ import { Empty, PageHeader, ProductImage, Spinner, StatusBadge, toast } from '..
 import { dt, eur } from '../lib/format'
 import { useLiveQuery } from '../lib/useRefetch'
 import { useLive } from '../store/live'
+import { uuid } from '../lib/id'
 
 export default function ShopPage() {
   const productsMap = useLive((s) => s.products)
@@ -41,7 +42,7 @@ export default function ShopPage() {
 
   async function order() {
     if (!lines.length) return
-    keyRef.current ??= crypto.randomUUID()
+    keyRef.current ??= uuid()
     setBusy(true)
     try {
       const o = await api<Order>('/api/orders', {

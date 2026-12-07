@@ -5,6 +5,7 @@ import type { Device, DeviceEvent, DeviceWithToken, Product, Station, User, Ware
 import { Badge, ErrorNote, Modal, PageHeader, ProductImage, toast } from '../components/ui'
 import { dt, eur, LOCATION_STATUS } from '../lib/format'
 import { useLiveQuery } from '../lib/useRefetch'
+import { copyText } from '../lib/id'
 
 const TABS = [['products', 'Produkte'], ['locations', 'Lagerplätze'], ['devices', 'Geräte (ESP32)'], ['users', 'Benutzer']] as const
 type TabId = (typeof TABS)[number][0]
@@ -295,7 +296,7 @@ function DevicesTab() {
             <p className="text-amber-200">Dieser Token wird <b>nur jetzt</b> angezeigt. Trage ihn in <code className="num">esp32/secrets.h</code> als <code className="num">DEVICE_TOKEN</code> ein.</p>
             <div className="flex items-center gap-2 rounded-lg border border-ink-600 bg-ink-950 p-3">
               <code className="num flex-1 break-all text-xs">{token.token}</code>
-              <button className="btn-ghost px-2 py-1" onClick={() => navigator.clipboard?.writeText(token.token).then(() => toast('Token kopiert'))} aria-label="Kopieren"><Copy size={14} /></button>
+              <button className="btn-ghost px-2 py-1" onClick={() => copyText(token.token).then(() => toast('Token kopiert'), (e) => toast((e as Error).message, 'crit'))} aria-label="Kopieren"><Copy size={14} /></button>
             </div>
             <div className="num text-xs text-ink-400">DEVICE_ID = "{token.device_id}" · STATION_ID = "{token.station_code ?? '–'}"</div>
           </div>

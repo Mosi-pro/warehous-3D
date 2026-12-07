@@ -140,8 +140,8 @@ export default function StationPage() {
           )}
           {data?.virtual_confirm_enabled && (
             <div className="flex flex-wrap items-center justify-between gap-3 border-t border-dashed border-ink-600 bg-ink-850/50 px-5 py-3">
-              <div className="text-xs text-ink-400"><span className="font-semibold text-amber-300">Entwicklungsmodus:</span> virtueller Taster – sendet dieselbe Bestätigung wie der ESP32.</div>
-              <button className="btn-ghost" disabled={busy || !waiting} onClick={virtualConfirm}><PackageCheck size={16} /> Verpackung bestätigen</button>
+              <div className="text-xs text-ink-400"><span className="font-semibold text-amber-300">Bestätigung ohne ESP32:</span> dieser Knopf löst dieselbe Bestätigung aus wie der BOOT-Taster.</div>
+              <button className="btn-primary" disabled={busy || !waiting} onClick={virtualConfirm}><PackageCheck size={16} /> Verpackung bestätigen</button>
             </div>
           )}
         </section>
